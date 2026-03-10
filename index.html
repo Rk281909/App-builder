@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAKESH APP BUILDER | Advanced Build Studio</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-deep: #0f0f1a;
+            --bg-panel: #161625;
+            --bg-header: #1e1e2f;
+            --accent-primary: #6366f1;
+            --accent-secondary: #a855f7;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-color: #2d2d3f;
+            --editor-bg: #11111a;
+            --editor-line-num: #475569;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* App Container Layout */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+        }
+
+        /* --- LEFT SIDEBAR --- */
+        .sidebar {
+            width: 25%;
+            min-width: 300px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .brand-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .pro-badge {
+            align-self: flex-start;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(168, 85, 247, 0.2));
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #d8b4fe;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        .prompt-container {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            gap: 1rem;
+        }
+
+        .prompt-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .prompt-textarea {
+            flex-grow: 1;
+            background-color: var(--bg-deep);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            line-height: 1.5;
+        }
+
+        .prompt-textarea:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+        }
+
+        .build-btn {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .build-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(168, 85, 247, 0.4);
+        }
+
+        .build-btn:active {
+            transform: translateY(0);
+        }
+
+        .build-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* --- MIDDLE PANEL (EDITOR) --- */
+        .editor-panel {
+            width: 35%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--editor-bg);
+            border-right: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .panel-header {
+            background-color: var(--bg-header);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            height: 50px;
+        }
+
+        .panel-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions button {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.4rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .header-actions button:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: var(--text-muted);
+        }
+
+        .progress-bar {
+            height: 3px;
+            width: 100%;
+            background-color: transparent;
+            position: absolute;
+            top: 50px;
+            left: 0;
+            z-index: 5;
+            overflow: hidden;
+        }
+
+        .progress-bar.active::after {
+            content: '';
+            display: block;
+            height: 100%;
+            width: 30%;
+            background: linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent);
+            animation: progress 1.5s infinite linear;
+        }
+
+        @keyframes progress {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(350%); }
+        }
+
+        .editor-container {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .line-numbers {
+            padding: 1rem 0.5rem;
+            background-color: var(--bg-panel);
+            color: var(--editor-line-num);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            text-align: right;
+            user-select: none;
+            overflow: hidden;
+            min-width: 40px;
+            border-right: 1px solid var(--border-color);
+            line-height: 1.6;
+        }
+
+        .code-textarea {
+            flex-grow: 1;
+            background-color: transparent;
+            color: #a6accd;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.85rem;
+            padding: 1rem;
+            border: none;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow: auto;
+            line-height: 1.6;
+            tab-size: 4;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-deep);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333344;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444455;
+        }
+
+        /* --- RIGHT PANEL (PREVIEW) --- */
+        .preview-panel {
+            width: 40%;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-deep);
+        }
+
+        .browser-header {
+            background-color: var(--bg-header);
+            padding: 0 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            height: 50px;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot.red { background-color: #ff5f56; }
+        .dot.yellow { background-color: #ffbd2e; }
+        .dot.green { background-color: #27c93f; }
+
+        .preview-content {
+            flex-grow: 1;
+            background-color: #ffffff;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+        }
+
+        #preview-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background-color: #ffffff;
+        }
+
+        /* Fullscreen class for iframe container */
+        .preview-content.fullscreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 1024px) {
+            .app-container {
+                flex-direction: column;
+                overflow: auto;
+            }
+            .sidebar, .editor-panel, .preview-panel {
+                width: 100%;
+                height: 50vh;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+            .sidebar { min-height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar">
+            <div class="brand">
+                <div class="brand-title">RAKESH APP BUILDER</div>
+                <div class="pro-badge"><i class="fas fa-bolt"></i> PRO STUDIO</div>
+            </div>
+
+            <div class="prompt-container">
+                <label class="prompt-label" for="prompt-input">System Prompt / Requirements</label>
+                <textarea id="prompt-input" class="prompt-textarea" placeholder="Describe the application you want to build...
+Example: Build a sleek, modern Todo App with dark mode, smooth animations, and local storage. Make it look professional."></textarea>
+                
+                <button id="generate-btn" class="build-btn">
+                    <i class="fas fa-magic"></i> Start Building
+                </button>
+            </div>
+        </div>
+
+        <!-- MIDDLE PANEL (CODE EDITOR) -->
+        <div class="editor-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fas fa-code"></i> Code Editor
+                </div>
+                <div class="header-actions">
+                    <button id="copy-btn">
+                        <i class="far fa-copy"></i> Copy code
+                    </button>
+                </div>
+            </div>
+            
+            <div class="progress-bar" id="progress-bar"></div>
+
+            <div class="editor-container">
+                <div class="line-numbers" id="line-numbers">1</div>
+                <textarea id="code-output" class="code-textarea" spellcheck="false" placeholder="<!-- AI Generated Code will appear here -->"></textarea>
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL (LIVE PREVIEW) -->
+        <div class="preview-panel">
+            <div class="browser-header">
+                <div class="window-controls">
+                    <div class="dot red"></div>
+                    <div class="dot yellow"></div>
+                    <div class="dot green"></div>
+                </div>
+                <div class="header-actions">
+                    <button id="download-btn">
+                        <i class="fas fa-download"></i> Download HTML
+                    </button>
+                    <button id="fullscreen-btn">
+                        <i class="fas fa-expand"></i> Fullscreen View
+                    </button>
+                </div>
+            </div>
+            <div class="preview-content" id="preview-container">
+                <iframe id="preview-iframe" sandbox="allow-scripts allow-modals allow-forms allow-same-origin"></iframe>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // DOM Elements
+        const promptInput = document.getElementById('prompt-input');
+        const generateBtn = document.getElementById('generate-btn');
+        const codeOutput = document.getElementById('code-output');
+        const lineNumbers = document.getElementById('line-numbers');
+        const progressBar = document.getElementById('progress-bar');
+        const copyBtn = document.getElementById('copy-btn');
+        const downloadBtn = document.getElementById('download-btn');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const previewContainer = document.getElementById('preview-container');
+        const previewIframe = document.getElementById('preview-iframe');
+
+        // API Configuration
+        const API_KEY = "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";
+        const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+        const MODEL = "google/gemini-2.5-flash-lite-preview-09-2025";
+
+        let isGenerating = false;
+        let updatePreviewTimeout = null;
+
+        // Sync Line Numbers
+        codeOutput.addEventListener('input', updateLineNumbers);
+        codeOutput.addEventListener('scroll', () => {
+            lineNumbers.scrollTop = codeOutput.scrollTop;
+        });
+
+        function updateLineNumbers() {
+            const lines = codeOutput.value.split('\n').length;
+            let lineNumHTML = '';
+            for (let i = 1; i <= lines; i++) {
+                lineNumHTML += `<div>${i}</div>`;
+            }
+            lineNumbers.innerHTML = lineNumHTML;
+        }
+
+        // --- Core Generation Logic ---
+        async function startBuilding() {
+            if (isGenerating) return;
+            const prompt = promptInput.value.trim();
+            if (!prompt) {
+                alert("Please enter a prompt first!");
+                return;
+            }
+
+            // Setup UI for generation
+            isGenerating = true;
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Building...';
+            progressBar.classList.add('active');
+            
+            // Clear existing data
+            codeOutput.value = '';
+            updateLineNumbers();
+            
+            // The system prompt ensures we get ONLY valid HTML
+            const systemPrompt = `You are Rakesh App Builder AI, an expert frontend engineer. You MUST output ONLY valid, functional HTML code inside a single file. Do NOT include markdown code blocks like \`\`\`html. Start directly with <!DOCTYPE html> and include all necessary CSS (inline or <style>) and JS (<script>). Ensure the code is responsive and modern. Build exactly what the user asks for.`;
+            const fullPrompt = `${systemPrompt}\n\nUser Request: ${prompt}`;
+
+            const payload = {
+                model: MODEL,
+                messages: [
+                    {
+                        role: "user",
+                        content: [
+                            { type: "text", text: fullPrompt }
+                        ]
+                    }
+                ],
+                stream: true
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                }
+
+                // Stream processing
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder('utf-8');
+                let done = false;
+
+                while (!done) {
+                    const { value, done: readerDone } = await reader.read();
+                    done = readerDone;
+                    if (value) {
+                        const chunk = decoder.decode(value, { stream: true });
+                        const lines = chunk.split('\n');
+                        
+                        for (const line of lines) {
+                            if (line.startsWith('data: ') && !line.includes('[DONE]')) {
+                                try {
+                                    const data = JSON.parse(line.substring(6));
+                                    if (data.choices && data.choices[0].delta && data.choices[0].delta.content) {
+                                        const text = data.choices[0].delta.content;
+                                        
+                                        // Append text to editor instantly
+                                        codeOutput.value += text;
+                                        codeOutput.scrollTop = codeOutput.scrollHeight;
+                                        updateLineNumbers();
+                                        
+                                        // Debounce live preview update to avoid aggressive flickering
+                                        scheduleLivePreviewUpdate();
+                                    }
+                                } catch (e) {
+                                    console.error("Error parsing SSE JSON:", e, "Line:", line);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Final cleanup when done
+                finalizeCodeGeneration();
+
+            } catch (error) {
+                console.error("Generation failed:", error);
+                codeOutput.value += `\n\n<!-- Error generating code: ${error.message} -->`;
+                updateLineNumbers();
+            } finally {
+                // Reset UI state
+                isGenerating = false;
+                generateBtn.disabled = false;
+                generateBtn.innerHTML = '<i class="fas fa-magic"></i> Start Building';
+                progressBar.classList.remove('active');
+            }
+        }
+
+        function scheduleLivePreviewUpdate() {
+            if (updatePreviewTimeout) {
+                clearTimeout(updatePreviewTimeout);
+            }
+            updatePreviewTimeout = setTimeout(() => {
+                updateIframe();
+            }, 1000); // Update preview every 1 second during typing
+        }
+
+        function finalizeCodeGeneration() {
+            // Remove markdown code block wrapping if the AI mistakenly added it
+            let finalCode = codeOutput.value;
+            finalCode = finalCode.replace(/^```html\s*/i, ''); // Remove opening
+            finalCode = finalCode.replace(/```\s*$/i, ''); // Remove closing
+            codeOutput.value = finalCode;
+            updateLineNumbers();
+            updateIframe();
+        }
+
+        function updateIframe() {
+            let code = codeOutput.value;
+            // Basic markdown cleanup again just in case during debouncing
+            code = code.replace(/^```[a-z]*\n?/im, '').replace(/\n?```$/im, '');
+            
+            const blob = new Blob([code], { type: 'text/html' });
+            const oldUrl = previewIframe.src;
+            previewIframe.src = URL.createObjectURL(blob);
+            
+            // Clean up old object URL to prevent memory leaks
+            if (oldUrl && oldUrl.startsWith('blob:')) {
+                URL.revokeObjectURL(oldUrl);
+            }
+        }
+
+        // --- Event Listeners ---
+        
+        generateBtn.addEventListener('click', startBuilding);
+
+        // Allow manual editing to trigger preview updates
+        codeOutput.addEventListener('input', () => {
+            scheduleLivePreviewUpdate();
+        });
+
+        // Copy Code
+        copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(codeOutput.value).then(() => {
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => { copyBtn.innerHTML = originalText; }, 2000);
+            });
+        });
+
+        // Download HTML File
+        downloadBtn.addEventListener('click', () => {
+            let code = codeOutput.value;
+            if (!code.trim()) {
+                alert("No code generated yet to download.");
+                return;
+            }
+            code = code.replace(/^```[a-z]*\n?/im, '').replace(/\n?```$/im, '');
+            
+            const blob = new Blob([code], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `rakesh-app-${Date.now()}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // Fullscreen Toggle
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                previewContainer.classList.add('fullscreen');
+                if (previewContainer.requestFullscreen) {
+                    previewContainer.requestFullscreen();
+                } else if (previewContainer.webkitRequestFullscreen) { /* Safari */
+                    previewContainer.webkitRequestFullscreen();
+                } else if (previewContainer.msRequestFullscreen) { /* IE11 */
+                    previewContainer.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) { /* Safari */
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { /* IE11 */
+                    document.msExitFullscreen();
+                }
+            }
+        });
+
+        // Handle fullscreen exit via Esc key
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) {
+                previewContainer.classList.remove('fullscreen');
+            }
+        });
+
+    </script>
+</body>
+</html>
+
